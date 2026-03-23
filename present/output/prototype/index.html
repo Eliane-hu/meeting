@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多能工预测交互原型</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --panel: #ffffff;
+      --border: #c9d3de;
+      --border-strong: #999999;
+      --text: #222222;
+      --muted: #5e6b78;
+      --primary: #1f3b64;
+      --primary-soft: #eef3f8;
+      --danger: #c43d2f;
+      --danger-soft: #fff2f0;
+      --success: #2f7d4a;
+      --success-soft: #edf8f0;
+      --warning: #c97812;
+      --shadow: 0 16px 36px rgba(31, 59, 100, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #f9fbfd 0%, #f3f6fa 100%);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 32px 24px 56px;
+    }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      color: var(--primary);
+      font-size: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 920px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1.9fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-inner {
+      padding: 22px;
+    }
+
+    h2 {
+      font-size: 16px;
+      margin: 0 0 12px;
+      color: var(--primary);
+    }
+
+    h3 {
+      font-size: 14px;
+      margin: 0 0 10px;
+      color: var(--primary);
+    }
+
+    .steps {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #f4f6f9;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+
+    .step span {
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .step.active {
+      background: var(--primary-soft);
+      border-color: #d8e2ec;
+      color: var(--primary);
+    }
+
+    .callout {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+      padding: 14px 16px;
+      border-radius: 12px;
+      color: var(--primary);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .nav-list,
+    .check-list,
+    .stat-list,
+    .legend,
+    .meta-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .nav-item {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fafbfd;
+    }
+
+    .nav-item.active {
+      background: var(--primary-soft);
+      border-color: #d8e2ec;
+    }
+
+    .nav-item strong {
+      display: block;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .nav-item small,
+    .check-item,
+    .legend-item,
+    .meta-list div {
+      color: var(--muted);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid.two {
+      grid-template-columns: 1.3fr 1fr;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .chips,
+    .segmented,
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip,
+    .segment,
+    .ghost-btn,
+    .primary-btn,
+    .line-card {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      transition: 160ms ease;
+    }
+
+    .chip,
+    .segment,
+    .ghost-btn,
+    .primary-btn {
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .chip:hover,
+    .segment:hover,
+    .ghost-btn:hover,
+    .line-card:hover {
+      border-color: #9bb0c5;
+      transform: translateY(-1px);
+    }
+
+    .chip.active,
+    .segment.active {
+      background: var(--primary-soft);
+      border-color: #bccddd;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .primary-btn:hover {
+      background: #234976;
+    }
+
+    .ghost-btn {
+      color: var(--primary);
+    }
+
+    .line-select {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .line-card {
+      padding: 16px;
+      cursor: pointer;
+      background: #fcfdff;
+    }
+
+    .line-card.selected {
+      background: var(--primary-soft);
+      border-color: #b7c9db;
+    }
+
+    .line-card strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--primary);
+    }
+
+    .line-card small {
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f1f4f8;
+      color: var(--muted);
+      font-size: 12px;
+      margin-right: 6px;
+      margin-top: 8px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fcfdff;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .stat.danger strong,
+    .text-danger {
+      color: var(--danger);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e2e7ec;
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.clickable {
+      cursor: pointer;
+    }
+
+    tr.clickable:hover td {
+      background: #f9fbfe;
+    }
+
+    .banner {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .banner.active {
+      display: block;
+    }
+
+    .banner.warning {
+      background: #fff8ef;
+      color: #8c5a15;
+      border: 1px solid #ecd0a3;
+    }
+
+    .banner.success {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #bfddca;
+    }
+
+    .detail-meta {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .acceptance {
+      background: #fafbfd;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .acceptance strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .check-item {
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .check-item::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+      position: absolute;
+      left: 0;
+      top: 9px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1080px) {
+      .layout,
+      .topbar,
+      .grid.two,
+      .detail-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .line-select {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        padding: 18px 14px 36px;
+      }
+
+      .hero {
+        padding: 22px 18px;
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-inner {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <h1>多能工预测交互原型</h1>
+      <p>
+        原型基于《智能系统功能评审会议纪要》中的明确结论，聚焦“选择预测周期与产线 -> 生成缺口结果 -> 查看岗位明细”的最小闭环，并补充“规则待确认”和“无缺口”两个关键边界状态。
+      </p>
+    </section>
+
+    <section class="topbar">
+      <div class="panel">
+        <div class="panel-inner">
+          <h2>原型流程</h2>
+          <div class="steps">
+            <div class="step active" data-step="setup"><span>1</span>选择预测周期</div>
+            <div class="step" data-step="setup"><span>2</span>配置产线</div>
+            <div class="step" data-step="results"><span>3</span>查看缺口结果</div>
+            <div class="step" data-step="detail"><span>4</span>查看岗位明细</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-inner">
+          <div class="callout">
+            <strong>假设</strong><br />
+            会议纪要覆盖多个模块，本次仅实现最清晰、决策最完整的“多能工预测”主流程。其余模块保留为导航占位，不展开深度交互。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel">
+        <div class="panel-inner">
+          <h2>模块导航</h2>
+          <div class="nav-list">
+            <div class="nav-item active">
+              <strong>多能工预测</strong>
+              <small>支持按预测周期选择产线，输出缺口与富余结果。</small>
+            </div>
+            <div class="nav-item">
+              <strong>驾驶舱工时与工资</strong>
+              <small>会议确认保留 20.9 元目标成本小时工资标准线。</small>
+            </div>
+            <div class="nav-item">
+              <strong>新员工分析</strong>
+              <small>“入职 7 个工作日内”为统一口径，离职率规则已明确。</small>
+            </div>
+            <div class="nav-item">
+              <strong>调拨与编制管理</strong>
+              <small>含辅助工比例预警与编制动态维护，当前仅作为后续范围占位。</small>
+            </div>
+          </div>
+
+          <div class="acceptance" style="margin-top: 16px;">
+            <strong>验收标准提炼</strong>
+            <div class="check-list">
+              <div class="check-item">可按预测周期导入或选择产线生成结果。</div>
+              <div class="check-item">结果页保留产线汇总，并高亮“缺口人数”。</div>
+              <div class="check-item">术语统一使用“富余人数”。</div>
+              <div class="check-item">明细页支持“现状展示 / 差异展示”切换。</div>
+              <div class="check-item">调试员、检验员纳入展示，但允许标记规则待确认。</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="grid">
+        <section id="screen-setup" class="screen active panel">
+          <div class="panel-inner">
+            <h2>1. 选择预测范围</h2>
+            <div class="grid two">
+              <div class="field-group">
+                <div>
+                  <div class="field-label">预测周期</div>
+                  <div class="chips" id="period-chips">
+                    <button class="chip active" type="button">2026年4月第1周</button>
+                    <button class="chip" type="button">2026年4月第2周</button>
+                    <button class="chip" type="button">2026年4月第3周</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="field-label">排产导入方式</div>
+                  <div class="segmented" id="mode-toggle">
+                    <button class="segment active" type="button" data-mode="direct">直接选择产线</button>
+                    <button class="segment" type="button" data-mode="import">模板导入</button>
+                  </div>
+                </div>
+
+                <div id="mode-direct" class="mode-panel">
+                  <div class="field-label">选择车间与产线</div>
+                  <div class="toolbar">
+                    <button class="chip active" type="button">总装一车间</button>
+                    <button class="chip" type="button">总装二车间</button>
+                    <button class="chip" type="button">检测车间</button>
+                  </div>
+
+                  <div class="line-select" id="line-select">
+                    <button class="line-card selected" type="button" data-line="A线">
+                      <strong>A线</strong>
+                      <small>白班 / 电机总装 / 已配置岗位 6 个</small>
+                      <div class="pill">默认样例</div>
+                    </button>
+                    <button class="line-card" type="button" data-line="B线">
+                      <strong>B线</strong>
+                      <small>白班 / 控制器装配 / 无缺口样例</small>
+                      <div class="pill">平衡状态</div>
+                    </button>
+                    <button class="line-card" type="button" data-line="C线">
+                      <strong>C线</strong>
+                      <small>夜班 / 检验复测 / 含待确认岗位规则</small>
+                      <div class="pill">边界状态</div>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="mode-import" class="mode-panel" hidden>
+                  <div class="field-label">模板导入说明</div>
+                  <div class="callout">
+                    会议要求保留模板导入能力。此原型仅模拟上传成功状态，重点验证“可导入也可直接选择产线”的双入口。
+                  </div>
+                  <div class="toolbar">
+                    <button class="ghost-btn" type="button" id="simulate-upload">模拟上传排产模板</button>
+                    <div class="pill" id="upload-status">未上传</div>
+                  </div>
+                </div>
+
+                <div class="toolbar">
+                  <button class="primary-btn" type="button" id="generate-btn">生成预测结果</button>
+                  <button class="ghost-btn" type="button" id="view-balanced-btn">直接查看无缺口样例</button>
+                </div>
+              </div>
+
+              <div class="acceptance">
+                <strong>业务口径摘要</strong>
+                <div class="meta-list">
+                  <div>目标：识别产线岗位技能缺口与人员富余风险。</div>
+                  <div>结果：列表页保留产线汇总，优先高亮缺口人数。</div>
+                  <div>明细：保留“现状展示”和“差异展示”两种视图。</div>
+                  <div>术语：会议已统一将“冗余人数”改为“富余人数”。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-results" class="screen panel">
+          <div class="panel-inner">
+            <h2>2. 预测结果汇总</h2>
+            <div class="stat-grid">
+              <div class="stat">
+                预测周期
+                <strong>2026年4月第1周</strong>
+              </div>
+              <div class="stat danger">
+                需优先处理产线
+                <strong>1 条</strong>
+              </div>
+              <div class="stat">
+                累计富余人数
+                <strong>3 人</strong>
+              </div>
+              <div class="stat">
+                待确认岗位
+                <strong>2 类</strong>
+              </div>
+            </div>
+
+            <div class="footer-note">点击任一产线可进入岗位明细。默认打开 A 线的缺口场景。</div>
+
+            <div class="table-wrap" style="margin-top: 16px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>产线</th>
+                    <th>班次</th>
+                    <th>标准人数</th>
+                    <th>资质达标人数</th>
+                    <th>缺口人数</th>
+                    <th>富余人数</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody id="results-body">
+                  <tr class="clickable" data-scenario="normal">
+                    <td>A线</td>
+                    <td>白班</td>
+                    <td>18</td>
+                    <td>14</td>
+                    <td class="text-danger"><strong>4</strong></td>
+                    <td>1</td>
+                    <td>需补齐装配与检验技能</td>
+                  </tr>
+                  <tr class="clickable" data-scenario="balanced">
+                    <td>B线</td>
+                    <td>白班</td>
+                    <td>16</td>
+                    <td>16</td>
+                    <td>0</td>
+                    <td>2</td>
+                    <td>无缺口，可调配富余人员</td>
+                  </tr>
+                  <tr class="clickable" data-scenario="pending">
+                    <td>C线</td>
+                    <td>夜班</td>
+                    <td>12</td>
+                    <td>11</td>
+                    <td class="text-danger"><strong>1</strong></td>
+                    <td>0</td>
+                    <td>调试员/检验员规则待确认</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="toolbar" style="margin-top: 16px;">
+              <button class="ghost-btn" type="button" data-go="setup">返回调整筛选</button>
+              <button class="primary-btn" type="button" data-open="normal">打开默认缺口明细</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="screen-detail" class="screen panel">
+          <div class="panel-inner">
+            <div class="toolbar" style="justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h2 style="margin: 0;">3. 岗位明细</h2>
+              <div class="segmented" id="detail-view-toggle">
+                <button class="segment active" type="button" data-view="current">现状展示</button>
+                <button class="segment" type="button" data-view="diff">差异展示</button>
+              </div>
+            </div>
+
+            <div id="warning-banner" class="banner warning">
+              当前场景包含调试员 / 检验员岗位，会议已明确需纳入展示，但配置规则仍待质量事业部与维保事业部确认。
+            </div>
+            <div id="success-banner" class="banner success">
+              当前产线无岗位缺口，可将富余人员作为调配候选，不触发补岗预警。
+            </div>
+
+            <div class="detail-meta">
+              <div class="acceptance">
+                <strong id="detail-title">A线 · 白班 · 电机总装</strong>
+                <div class="meta-list" id="detail-meta"></div>
+              </div>
+              <div class="acceptance">
+                <strong>快速切换样例</strong>
+                <div class="toolbar">
+                  <button class="ghost-btn" type="button" data-open="normal">缺口高亮</button>
+                  <button class="ghost-btn" type="button" data-open="pending">规则待确认</button>
+                  <button class="ghost-btn" type="button" data-open="balanced">无缺口</button>
+                </div>
+                <div class="footer-note">用于验证 happy path 与 2 个关键边界状态。</div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead id="detail-head"></thead>
+                <tbody id="detail-body"></tbody>
+              </table>
+            </div>
+
+            <div class="toolbar" style="margin-top: 16px;">
+              <button class="ghost-btn" type="button" data-go="results">返回结果汇总</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    const scenarioData = {
+      normal: {
+        title: "A线 · 白班 · 电机总装",
+        meta: [
+          "预测周期：2026年4月第1周",
+          "标准人数 18 人，资质达标 14 人，缺口 4 人，富余 1 人",
+          "需优先补齐：装配工、终检员"
+        ],
+        currentRows: [
+          ["装配工", "8", "6", "2", "技能覆盖不足，优先补岗"],
+          ["终检员", "4", "2", "2", "缺少可独立上岗人员"],
+          ["物料员", "2", "2", "0", "满足标准"],
+          ["调试员", "2", "2", "0", "纳入展示"]
+        ],
+        diffRows: [
+          ["装配工", "+2", "无", "缺口", "按会议要求红色高亮"],
+          ["终检员", "+2", "无", "缺口", "按会议要求红色高亮"],
+          ["物料员", "0", "无", "平衡", "无需动作"],
+          ["调试员", "0", "+1", "富余", "术语已统一"]
+        ],
+        banner: "none"
+      },
+      pending: {
+        title: "C线 · 夜班 · 检验复测",
+        meta: [
+          "预测周期：2026年4月第1周",
+          "标准人数 12 人，资质达标 11 人，缺口 1 人，富余 0 人",
+          "调试员 / 检验员展示已纳入，但规则尚未最终确认"
+        ],
+        currentRows: [
+          ["检验员", "4", "3", "1", "规则待确认，先展示后补口径"],
+          ["调试员", "2", "2", "0", "跨事业部岗位，暂按服务产线展示"],
+          ["装配工", "4", "4", "0", "满足标准"],
+          ["线边支持", "2", "2", "0", "满足标准"]
+        ],
+        diffRows: [
+          ["检验员", "+1", "无", "缺口", "需等待质量事业部确认规则"],
+          ["调试员", "0", "0", "平衡", "展示范围保留"],
+          ["装配工", "0", "0", "平衡", "无需动作"],
+          ["线边支持", "0", "0", "平衡", "无需动作"]
+        ],
+        banner: "warning"
+      },
+      balanced: {
+        title: "B线 · 白班 · 控制器装配",
+        meta: [
+          "预测周期：2026年4月第1周",
+          "标准人数 16 人，资质达标 16 人，缺口 0 人，富余 2 人",
+          "适合作为调配候选，当前不触发预警"
+        ],
+        currentRows: [
+          ["装配工", "8", "8", "0", "满足标准"],
+          ["焊接员", "4", "4", "0", "满足标准"],
+          ["终检员", "2", "2", "0", "满足标准"],
+          ["物料员", "2", "2", "0", "满足标准"]
+        ],
+        diffRows: [
+          ["装配工", "0", "+1", "富余", "可参与跨线调配"],
+          ["焊接员", "0", "+1", "富余", "可参与跨线调配"],
+          ["终检员", "0", "0", "平衡", "无需动作"],
+          ["物料员", "0", "0", "平衡", "无需动作"]
+        ],
+        banner: "success"
+      }
+    };
+
+    const state = {
+      screen: "setup",
+      view: "current",
+      scenario: "normal"
+    };
+
+    const screens = {
+      setup: document.getElementById("screen-setup"),
+      results: document.getElementById("screen-results"),
+      detail: document.getElementById("screen-detail")
+    };
+
+    const steps = document.querySelectorAll(".step");
+    const detailTitle = document.getElementById("detail-title");
+    const detailMeta = document.getElementById("detail-meta");
+    const detailHead = document.getElementById("detail-head");
+    const detailBody = document.getElementById("detail-body");
+    const warningBanner = document.getElementById("warning-banner");
+    const successBanner = document.getElementById("success-banner");
+
+    function setScreen(screen) {
+      state.screen = screen;
+      Object.entries(screens).forEach(([key, el]) => {
+        el.classList.toggle("active", key === screen);
+      });
+
+      steps.forEach((step) => {
+        const target = step.dataset.step;
+        step.classList.toggle("active", target === screen || (screen === "detail" && target === "results"));
+      });
+    }
+
+    function renderDetail() {
+      const data = scenarioData[state.scenario];
+      const isCurrent = state.view === "current";
+
+      detailTitle.textContent = data.title;
+      detailMeta.innerHTML = data.meta.map((item) => `<div>${item}</div>`).join("");
+      detailHead.innerHTML = isCurrent
+        ? "<tr><th>岗位</th><th>标准人数</th><th>资质达标人数</th><th>缺口人数</th><th>说明</th></tr>"
+        : "<tr><th>岗位</th><th>缺口变化</th><th>富余变化</th><th>状态</th><th>说明</th></tr>";
+
+      const rows = isCurrent ? data.currentRows : data.diffRows;
+      detailBody.innerHTML = rows.map((row) => {
+        const emphasis = row[3] === "缺口" || Number(row[3]) > 0 ? " class=\"text-danger\"" : "";
+        return `
+          <tr>
+            <td>${row[0]}</td>
+            <td>${row[1]}</td>
+            <td>${row[2]}</td>
+            <td${emphasis}><strong>${row[3]}</strong></td>
+            <td>${row[4]}</td>
+          </tr>
+        `;
+      }).join("");
+
+      warningBanner.classList.toggle("active", data.banner === "warning");
+      successBanner.classList.toggle("active", data.banner === "success");
+    }
+
+    document.getElementById("generate-btn").addEventListener("click", () => {
+      setScreen("results");
+    });
+
+    document.getElementById("view-balanced-btn").addEventListener("click", () => {
+      state.scenario = "balanced";
+      state.view = "current";
+      renderDetail();
+      setScreen("detail");
+    });
+
+    document.querySelectorAll("[data-go]").forEach((btn) => {
+      btn.addEventListener("click", () => setScreen(btn.dataset.go));
+    });
+
+    document.querySelectorAll("[data-open]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.scenario = btn.dataset.open;
+        state.view = "current";
+        document.querySelectorAll("#detail-view-toggle .segment").forEach((segment) => {
+          segment.classList.toggle("active", segment.dataset.view === "current");
+        });
+        renderDetail();
+        setScreen("detail");
+      });
+    });
+
+    document.querySelectorAll("#results-body tr").forEach((row) => {
+      row.addEventListener("click", () => {
+        state.scenario = row.dataset.scenario;
+        state.view = "current";
+        document.querySelectorAll("#detail-view-toggle .segment").forEach((segment) => {
+          segment.classList.toggle("active", segment.dataset.view === "current");
+        });
+        renderDetail();
+        setScreen("detail");
+      });
+    });
+
+    document.querySelectorAll("#detail-view-toggle .segment").forEach((segment) => {
+      segment.addEventListener("click", () => {
+        state.view = segment.dataset.view;
+        document.querySelectorAll("#detail-view-toggle .segment").forEach((item) => {
+          item.classList.toggle("active", item === segment);
+        });
+        renderDetail();
+      });
+    });
+
+    document.querySelectorAll("#mode-toggle .segment").forEach((segment) => {
+      segment.addEventListener("click", () => {
+        const mode = segment.dataset.mode;
+        document.querySelectorAll("#mode-toggle .segment").forEach((item) => {
+          item.classList.toggle("active", item === segment);
+        });
+        document.getElementById("mode-direct").hidden = mode !== "direct";
+        document.getElementById("mode-import").hidden = mode !== "import";
+      });
+    });
+
+    document.querySelectorAll("#period-chips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#period-chips .chip").forEach((item) => {
+          item.classList.toggle("active", item === chip);
+        });
+      });
+    });
+
+    document.querySelectorAll("#line-select .line-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll("#line-select .line-card").forEach((item) => {
+          item.classList.toggle("selected", item === card);
+        });
+        state.scenario =
+          card.dataset.line === "B线" ? "balanced" :
+          card.dataset.line === "C线" ? "pending" :
+          "normal";
+      });
+    });
+
+    document.getElementById("simulate-upload").addEventListener("click", () => {
+      document.getElementById("upload-status").textContent = "已上传：排产模板_2026W14.xlsx";
+    });
+
+    renderDetail();
+  </script>
+</body>
+</html>
